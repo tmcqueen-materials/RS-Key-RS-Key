@@ -54,3 +54,6 @@ kani-soft = ["rsk-crypto/kani-soft"]
 # (SP 800-131A); an existing 3DES key still authenticates so it can be
 # migrated to AES. See docs/guides/fips.md.
 fips-profile = []
+# ML-DSA-44, -65 and -87 slot keys under a YubiKey 6's algorithm ids. OFF by
+# default: no published SP 800-73 / 800-78 defines them yet.
+advertise-pqc = ["rsk-sdk/advertise-pqc"]

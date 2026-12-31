@@ -16,6 +16,8 @@ workspace = true
 # backend. It exists because `cargo kani` re-invokes cargo once per selected
 # package, so the feature must name something on every crate a tier selects.
 kani-soft = []
+# Sizes the response buffers for PIV's longest answer, an ML-DSA-87 signature.
+advertise-pqc = []
 
 [dependencies]
 # The dispatcher's long-lived buffers (a held chain, a GET RESPONSE tail) are

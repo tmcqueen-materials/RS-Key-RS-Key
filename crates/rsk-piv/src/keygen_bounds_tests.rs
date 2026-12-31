@@ -441,3 +441,28 @@ fn rsa_finish_reports_each_refused_write_and_response_limit() {
         .is_ok()
     );
 }
+
+#[cfg(not(feature = "advertise-pqc"))]
+#[test]
+fn a_build_without_the_feature_refuses_every_ml_dsa_id() {
+    let rng = RefCell::new(TestRng(7));
+    let presence = RefCell::new(AlwaysConfirm);
+    let mut app = PivApplet::new(SERIAL, HASH, None, &rng, &presence);
+    let mut fs = new_fs();
+    select(&mut app, &mut fs);
+    auth_mgm(&mut app, &mut fs);
+    let slot = SLOT_RETIRED_FIRST;
+    let seed = [&[0x09, 32][..], &[7; 32]].concat();
+    for algo in [ALGO_MLDSA44, ALGO_MLDSA65, ALGO_MLDSA87] {
+        for (ins, p1, data) in [
+            (INS_ASYM_KEYGEN, 0, gen_template(algo)),
+            (INS_IMPORT_ASYM, algo, seed.clone()),
+        ] {
+            assert_eq!(
+                run(&mut app, &mut fs, ins, p1, slot, &data),
+                (Sw::WRONG_DATA, vec![])
+            );
+            assert!(!fs.has_key(key_fid(slot)));
+        }
+    }
+}

@@ -525,6 +525,7 @@ run "rustdoc (fuzz)"           env RUSTDOCFLAGS="-D warnings" cargo doc --manife
 host_tests
 # Standalone advertisement and draft composite support are independent.
 run_tests "test (advertise-pqc)"     cargo test -p rsk-fido --features advertise-pqc --target "$HOST" getinfo
+run_tests "test (advertise-pqc PIV)" cargo test -p rsk-piv -p rsk-sdk --features rsk-piv/advertise-pqc --target "$HOST"
 run_tests "test (composite-pqc)"     cargo test -p rsk-fido --features composite-pqc --target "$HOST"
 run_tests "test (PQ attestation)" cargo test -p rsk-fido --features pqc-attestation,pqc-self-attestation --target "$HOST"
 run_tests "test (long PQ attestation)" cargo test -p rsk-fido --features pqc-long-attestation,pqc-self-attestation,composite-pqc,preview-sign --target "$HOST"

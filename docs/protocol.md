@@ -966,6 +966,27 @@ omits the default `1209:F1D2`, use the repository's `ccid-rs-key` overlay or a
 `VIDPID=Yubikey5` build.
 
 
+### PIV ML-DSA
+
+Only a build with [`advertise-pqc`](build.md#cargo-features) serves these; any
+other answers `6A80` to the algorithm ids. The wire is that of the YubiKey 6 beta,
+as `yubikit` 6.0.0-beta.1 speaks it. The SP 800-73-6 working draft differs: it signs
+an external μ in `81` and assigns other ids and tags. RS-Key does not serve it.
+
+| CLA INS P1 P2 | Body | Result |
+|---|---|---|
+| `00 47 00 slot` | `AC { 80 01 alg [AA 01 pin] [AB 01 touch] }` | `7F49 { 87 { public key } }` |
+| `00 FE alg slot` | `09` 32-byte FIPS 204 seed, optional `AA` and `AB` | Import a key |
+| `00 F7 00 slot` | Empty | As for any key, with `04 { 87 { public key } }` |
+| `00 87 alg slot` | `7C { 82 00 [87 { context }] 81 { message } }` | `7C { 82 { signature } }` |
+
+`alg` is `E2` ML-DSA-44, `E3` ML-DSA-65 or `E4` ML-DSA-87. The signature is the
+hedged pure FIPS 204 one over the whole message, up to what the 3072 bytes of a
+command chain hold. A context over 255 bytes is `6A80`, before any touch. An
+ML-DSA-65 or -87 signature is longer than a frame, so it ends in `61xx` whatever
+the `Le`. An external μ (`88`) and ATTEST of an ML-DSA key are `6A80`, and F9 takes
+no ML-DSA key.
+
 ### PIV attestation
 
 All commands below use the selected PIV applet. The first three require
@@ -993,7 +1014,8 @@ or malformed issuer returns `6A80`. Supply a single uncompressed X.509 v2
 or v3 certificate, at most 3051 DER bytes with an encoded subject of at most
 1028 bytes and validity of at most 65 bytes. The entire object is limited to
 3063 bytes. Use command chaining above the single-frame limit. An oversized
-object or a statement exceeding the 3072-byte response buffer returns `6700`.
+object or a statement exceeding the response buffer (3072 bytes, 4635 with
+`advertise-pqc`) returns `6700`.
 
 The issuer DN and validity are copied from the stored subject and validity.
 The AKI uses its SKI or SHA-1 of the subjectPublicKey bits if absent.

@@ -11047,6 +11047,10 @@ mod attestation_bounds;
 #[path = "move_decisions_tests.rs"]
 mod move_decisions;
 
+#[cfg(feature = "advertise-pqc")]
+#[path = "mldsa_tests.rs"]
+mod mldsa_tests;
+
 #[path = "service_fault_decisions_tests.rs"]
 mod service_fault_decisions;
 

@@ -19,6 +19,7 @@ use rsk_secret::Secret;
 use crate::Session;
 use crate::attestation::{self, Key};
 use crate::files::*;
+use crate::mldsa;
 use crate::seal;
 use crate::x509;
 
@@ -690,6 +691,7 @@ pub(crate) fn import<S: Storage>(
         }
         ALGO_ECCP256 | ALGO_ECCP384 => import_ec(dev, fs, rng, algo, slot, pol, data),
         ALGO_ED25519 | ALGO_X25519 => import_edwards(dev, fs, rng, algo, slot, data),
+        _ if mldsa::supported(algo) => mldsa::import(dev, fs, rng, algo, slot, data),
         _ => Err(Sw::WRONG_DATA),
     };
     if let Err(sw) = stored {
@@ -699,7 +701,7 @@ pub(crate) fn import<S: Storage>(
         return Sw::OK;
     }
     // Cache the public point for EC slots (import is not a hot path, so derive it
-    // once from the freshly sealed key); RSA keeps the bare 4-byte record.
+    // once from the freshly sealed key); RSA and ML-DSA keep the bare 4-byte record.
     let mut mbuf = [0u8; 4 + MAX_EC_POINT];
     let mut point = [0u8; MAX_EC_POINT];
     let cached: &[u8] = if matches!(

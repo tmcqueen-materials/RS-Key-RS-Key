@@ -144,9 +144,14 @@ pub const CHAIN_BUF_SIZE: usize = 3072;
 pub const FRAME_BODY: usize = 3060;
 /// The response buffer the CCID transport hands [`Dispatcher::process`]: an applet
 /// builds its answer whole in it before the dispatcher cuts it into frames, so it
-/// holds the largest a command can ask back. `rsk-device` asserts PIV's object fits.
+/// holds the largest a command can ask back. `rsk-device` asserts PIV's object fits,
+/// `rsk-piv` its ML-DSA-87 signature: 4627 bytes and two 4-byte TLV headers.
 #[cfg(not(kani))]
-pub const RESP_BUILD: usize = 3072;
+pub const RESP_BUILD: usize = if cfg!(feature = "advertise-pqc") {
+    4627 + 8
+} else {
+    3072
+};
 /// Holds the unsent tail of a response while the host fetches it with GET RESPONSE.
 #[cfg(not(kani))]
 const RESP_CHAIN_CAP: usize = RESP_BUILD;

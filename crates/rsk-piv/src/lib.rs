@@ -27,6 +27,7 @@ mod chuid;
 pub mod files;
 pub mod info;
 mod keygen;
+mod mldsa;
 mod objects;
 pub mod panel;
 mod seal;
@@ -722,6 +723,12 @@ impl PivApplet<'_> {
             ALGO_RSA1024 | ALGO_RSA2048 | ALGO_RSA3072 | ALGO_RSA4096 => {
                 keygen::generate_rsa_blocking(dev, fs, &mut *rng, apdu.p2, &req, res)
             }
+            algo if mldsa::supported(algo) => {
+                match mldsa::generate(dev, fs, &mut *rng, apdu.p2, &req, res) {
+                    Ok(()) => Sw::OK,
+                    Err(sw) => sw,
+                }
+            }
             _ => Sw::WRONG_DATA,
         }
     }
@@ -1039,8 +1046,8 @@ impl PivApplet<'_> {
         }
     }
 
-    /// Metadata tag 0x04: the slot public key as `81/82` (RSA) or `86` (EC)
-    /// TLVs, the encoding `yubikit` expects.
+    /// Metadata tag 0x04: the slot public key as `81/82` (RSA), `86` (EC) or `87`
+    /// (ML-DSA) TLVs, the encoding `yubikit` expects.
     fn slot_pubkey_tlv<S: Storage>(
         &mut self,
         dev: &Device,
@@ -1049,13 +1056,19 @@ impl PivApplet<'_> {
         meta: &[u8],
         res: &mut ResBuf,
     ) -> Sw {
+        let Some(&algo) = meta.first() else {
+            return Sw::EXEC_ERROR;
+        };
+        // Re-expanded from the seed, not cached: a cached key costs up to 2.5 KB a slot.
+        if mldsa::supported(algo) {
+            let pushed = mldsa::Key::load(dev, fs, slot, algo)
+                .and_then(|key| key.push_public(&[0x04], res));
+            return pushed.err().unwrap_or(Sw::OK);
+        }
         let mut public = [0u8; MAX_RSA_BYTES];
         let pn = match keygen::slot_public(dev, fs, slot, meta, &mut public) {
             Ok(n) => n,
             Err(sw) => return sw,
-        };
-        let Some(&algo) = meta.first() else {
-            return Sw::EXEC_ERROR;
         };
         Self::public_tlv(algo, &public, pn, res)
     }

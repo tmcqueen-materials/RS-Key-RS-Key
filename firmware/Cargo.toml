@@ -99,8 +99,9 @@ no-touch = []
 # Advertise ML-DSA-44 in getInfo `algorithms` — OFF by default because shipped
 # Firefoxes reject the whole getInfo on an unknown COSE id (see rsk-fido). The
 # PQC capability works either way; this only changes the advertisement:
-# `bash scripts/build.sh --features advertise-pqc`.
-advertise-pqc = ["rsk-fido/advertise-pqc"]
+# `bash scripts/build.sh --features advertise-pqc`. In PIV it is the capability
+# itself: ML-DSA slot keys exist only in this build (see rsk-piv).
+advertise-pqc = ["rsk-fido/advertise-pqc", "rsk-piv/advertise-pqc"]
 # Draft COSE identifiers are opt-in until assigned.
 composite-pqc = ["rsk-fido/composite-pqc"]
 # Allow both ML-DSA-87 variants to self-attest when the response fits CTAPHID.

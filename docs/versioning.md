@@ -68,9 +68,9 @@ mechanics in [Build options](build.md)):
 | Post-quantum | all three ML-DSA sets negotiable from `pubKeyCredParams` (capability always on); not advertised | advertised in getInfo | same as default |
 | Minimum PIN length | 4 | 4 | 6 |
 | Vendor seed export | allowed | allowed | refused |
-| PIV | 3DES management keys + RSA-1024 import allowed | same | new 3DES management keys + RSA-1024 refused |
+| PIV | 3DES management keys + RSA-1024 import allowed | ML-DSA-44, -65 and -87 slot keys added | new 3DES management keys + RSA-1024 refused |
 
-- **Standalone ML-DSA is on in every build.** `advertise-pqc` only controls whether
+- **FIDO ML-DSA is on in every build.** There, `advertise-pqc` only controls whether
   the three ML-DSA sets appear in the getInfo `algorithms` list, in descending
   security order. It is off by default because released Firefox aborts the entire
   getInfo parse on an unknown COSE id. makeCredential negotiates −50 / −49 / −48

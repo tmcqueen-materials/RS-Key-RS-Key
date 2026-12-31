@@ -21,6 +21,7 @@ use rsk_secret::Secret;
 
 use crate::files::*;
 use crate::keygen;
+use crate::mldsa;
 use crate::seal;
 use crate::x509;
 use crate::{ChallengeKind, Session, ct_eq, dyn_auth_resp};
@@ -258,9 +259,10 @@ impl<S: Storage> GenAuth<'_, S> {
     }
 
     /// t81 slot private-key operation over the host-supplied challenge `c`: raw
-    /// RSA (blinded, CRT-fault-checked), ECDSA over the digest, or PureEdDSA over
-    /// the message. Symmetric algos are refused — see the arm's oracle note.
-    fn slot_key_op(&mut self, c: &[u8], res: &mut ResBuf) -> Result<(), Sw> {
+    /// RSA (blinded, CRT-fault-checked), ECDSA over the digest, or PureEdDSA or pure
+    /// ML-DSA over the message, the last under the context `ctx`. Symmetric algos
+    /// are refused — see the arm's oracle note.
+    fn slot_key_op(&mut self, c: &[u8], ctx: &[u8], res: &mut ResBuf) -> Result<(), Sw> {
         self.algo_is_the_keys(c)?;
         match self.algo {
             ALGO_RSA1024 | ALGO_RSA2048 | ALGO_RSA3072 | ALGO_RSA4096 => {
@@ -307,6 +309,16 @@ impl<S: Storage> GenAuth<'_, S> {
                 let mut sig = [0u8; 64];
                 let n = key.sign(c, &mut sig).map_err(crate::ec_sw)?;
                 dyn_auth_resp(res, TAG_AUTH_RESPONSE, sig.get(..n).ok_or(Sw::EXEC_ERROR)?)?;
+            }
+            algo if mldsa::supported(algo) => {
+                // Judged before the touch and the PIN spend, as ECDSA's length is.
+                if ctx.len() > mldsa::MAX_CONTEXT {
+                    return Err(Sw::WRONG_DATA);
+                }
+                check_touch(self.touch_policy, self.presence)?;
+                let key = mldsa::Key::load(self.dev, self.fs, self.key_ref, algo)?;
+                self.spend_pin();
+                key.sign(c, ctx, self.rng, res)?;
             }
             ALGO_3DES | ALGO_AES128 | ALGO_AES192 | ALGO_AES256 => {
                 // "Internal authenticate" — encrypting caller-chosen data under
@@ -510,7 +522,10 @@ pub(crate) fn general_authenticate<S: Storage>(
             Some((Op::Challenge, c)) if c.is_empty() && key_ref == SLOT_CARDMGM => {
                 ga.single_challenge(res)
             }
-            Some((Op::Challenge, c)) => ga.slot_key_op(c, res),
+            Some((Op::Challenge, c)) => {
+                let ctx = find_tag(dyn_auth, TAG_AUTH_CONTEXT as u16).unwrap_or_default();
+                ga.slot_key_op(c, ctx, res)
+            }
             Some((Op::Response, r)) => ga.single_auth_verify(mgm, r),
             Some((Op::Exponentiation, pp)) => ga.ecdh_op(pp, res),
             // No operation tag the card recognises. A YubiKey answers 6A80 to

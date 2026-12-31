@@ -203,6 +203,13 @@ any of them, as on a YubiKey: make one with `ykman piv certificates generate`, o
 import one a CA issued (an X25519 key can't sign its own). RSA-3072/4096 keygen is slow on
 this hardware (tens of seconds to a minute-plus).
 
+The `-pqc` builds add **ML-DSA-44 / -65 / -87** signing keys under the ids of the
+YubiKey 6 beta, `0xE2`–`0xE4`. `ykman` 6 offers them only to a card that reports
+version 6.0.0 or later, which here takes a build with `FW_VERSION=6.0.0`. Two
+limits: such a key can't be attested yet, and a certificate *signed* with ML-DSA,
+self-signed ones included, is larger than the 3063 bytes a certificate object
+holds. One an EC CA signs for the key fits, for ML-DSA-87 only just.
+
 ## Generate a key on-card
 
 Use an empty slot on a test card with the `VIDPID=Yubikey5` build.

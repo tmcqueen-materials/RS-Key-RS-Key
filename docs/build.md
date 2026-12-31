@@ -90,7 +90,7 @@ Several features are available as [Nix presets](#nix-build-hermetic-no-dev-shell
 
 | Feature | Effect |
 |---|---|
-| `advertise-pqc` | Advertises ML-DSA-87, -65 and -44 in FIDO getInfo. makeCredential can negotiate the algorithms with the flag off. |
+| `advertise-pqc` | Advertises ML-DSA-87, -65 and -44 in FIDO getInfo. makeCredential can negotiate the algorithms with the flag off. Also enables [ML-DSA keys in PIV](protocol.md#piv-ml-dsa), which are absent with the flag off. |
 | `pqc-self-attestation` | Also self-attest ML-DSA-87 and ML-DSA-87 + P-384 for ordinary registrations that fit CTAPHID. [Self-attestation](guides/fido2.md#verify-a-post-quantum-registration) |
 | `pqc-attestation` | Enable a separately provisioned ML-DSA-44 enterprise signer. Keep standard HID limits. [Enrollment](guides/attestation.md#enroll-a-post-quantum-enterprise-key) |
 | `pqc-long-attestation` | Includes `pqc-attestation`. Enables a private, extended HID reply for issued registrations. Requires a matching test client. |

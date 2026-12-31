@@ -113,7 +113,8 @@ The [FIPS-style profile guide](guides/fips.md) covers its validation status.
   [RSA on core1](architecture.md#rsa-on-core1).
 
 - **ML-DSA needs client support.** RS-Key supports ML-DSA-44, -65 and -87
-  for FIDO2. `advertise-pqc` enables their advertisement in getInfo. A
+  for FIDO2, and for PIV signing in `advertise-pqc` builds. For FIDO2 that
+  flag only enables their advertisement in getInfo. A
   client can request the algorithms with that flag off. Unknown-algorithm
   parsing and ML-DSA credential creation are separate compatibility issues.
   Mozilla documents the former fix in `authenticator-rs` and tracks the

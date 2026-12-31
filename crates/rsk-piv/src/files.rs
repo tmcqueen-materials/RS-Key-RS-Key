@@ -31,6 +31,10 @@ pub const ALGO_ECCP384: u8 = 0x14;
 pub const ALGO_RSA4096: u8 = 0x16;
 pub const ALGO_ED25519: u8 = 0xE0;
 pub const ALGO_X25519: u8 = 0xE1;
+// A YubiKey 6's ids; the SP 800-73-6 working draft uses others.
+pub const ALGO_MLDSA44: u8 = 0xE2;
+pub const ALGO_MLDSA65: u8 = 0xE3;
+pub const ALGO_MLDSA87: u8 = 0xE4;
 /// The algorithm `GET METADATA` reports for the PIN and PUK — SP 800-78 has no
 /// identifier for a secret that is not a key, and a YubiKey 5.7.4 answers `FF`
 /// for both references.
@@ -206,6 +210,8 @@ pub const TAG_AUTH_WITNESS: u8 = 0x80;
 pub const TAG_AUTH_CHALLENGE: u8 = 0x81;
 pub const TAG_AUTH_RESPONSE: u8 = 0x82;
 pub const TAG_AUTH_EXPONENTIATION: u8 = 0x85;
+/// Yubico's ML-DSA context string, optional beside the `81` message.
+pub const TAG_AUTH_CONTEXT: u8 = 0x87;
 
 /// The twenty retired key-management slots.
 pub fn is_retired(slot: u8) -> bool {

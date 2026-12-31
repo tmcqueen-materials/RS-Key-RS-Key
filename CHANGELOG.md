@@ -40,6 +40,11 @@ tag: the USB `bcdDevice` build counter (bumped on every behavior change), and
 
 <!-- Add changes for the next release here. -->
 
+- **PIV signs with ML-DSA-44, -65 and -87** in `advertise-pqc` builds: generate,
+  import, metadata, move and signatures with an optional context, over the
+  [wire of the YubiKey 6 beta](docs/protocol.md#piv-ml-dsa). Other builds still
+  refuse the algorithms. **bcdDevice → 0x0C17**.
+
 ## [0.5.2] - 2026-12-29
 
 > **Upgrading a 16 MB key provisioned before 0.4.8 wipes its credentials.**
